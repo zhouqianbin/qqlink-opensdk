@@ -62,7 +62,7 @@ type AuthRevokeResult struct {
 
 // PayCreateRequest 下单，不扣款。
 //
-// 不需要传链路与币种：币种默认 USDT，链路由用户在 App 内确认支付时自己选。
+// 链路与币种可选，但须成对：都传或都不传。都不传时币种默认 USDT、链路留空。
 // 金额为字符串，最多 8 位小数，例如 "10.50"；用字符串避免浮点误差。
 type PayCreateRequest struct {
 	Openid     string `json:"openid"`
@@ -70,12 +70,16 @@ type PayCreateRequest struct {
 	Amount     string `json:"amount"`     // 金额，最多 8 位小数
 	Attach     string `json:"attach"`     // 附加数据，原样透传，支付回调带回，最长 512 字符
 	Channel    string `json:"channel"`    // 渠道，可选，支付回调带回，最长 64 字符
+	ChainName  string `json:"chainName"`  // 与 coinSymbol 成对：都传或都不传
+	CoinSymbol string `json:"coinSymbol"` // 与 chainName 成对：都传或都不传；都不传时默认 USDT
 }
 
 type PayCreateResult struct {
-	OrderNo   string `json:"orderNo"`   // 我方单号
-	Amount    string `json:"amount"`    // 订单金额，8 位小数
-	OrderInfo string `json:"orderInfo"` // 订单信息，交给网页用于唤起支付
+	OrderNo    string `json:"orderNo"`    // 我方单号
+	Amount     string `json:"amount"`     // 订单金额，8 位小数
+	OrderInfo  string `json:"orderInfo"`  // 订单信息，交给网页用于唤起支付
+	ChainName  string `json:"chainName"`  // 链路；未指定时为空
+	CoinSymbol string `json:"coinSymbol"` // 币种
 }
 
 // PayQueryRequest 订单查询，对账兜底。只支持按我方单号查询。
@@ -234,8 +238,8 @@ const (
 type PaymentNotice struct {
 	OrderNo    string `json:"orderNo"`    // 我方单号
 	OutOrderNo string `json:"outOrderNo"` // 你的业务单号
-	Status     string `json:"status"`     // 订单状态：success
-	ChainName  string `json:"chainName"`  // 链路
+	Status     string `json:"status"`     // 订单状态：success / closed（取消或超时关单）
+	ChainName  string `json:"chainName"`  // 链路；closed 且未指定时可能为空
 	Amount     string `json:"amount"`     // 金额，8 位小数
 	Attach     string `json:"attach"`     // 附加数据，下单原样透传
 	Channel    string `json:"channel"`    // 渠道，下单原样带回

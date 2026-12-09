@@ -39,7 +39,8 @@ func main() {
 		log.Fatal(err)
 	}
 	// order.OrderInfo 交给网页，由网页通过桥接唤起 QQLink App 的支付确认框
-	fmt.Printf("orderNo=%s amount=%s\n", order.OrderNo, order.Amount)
+	fmt.Printf("orderNo=%s amount=%s chainName=%s coinSymbol=%s\n",
+		order.OrderNo, order.Amount, order.ChainName, order.CoinSymbol)
 
 	// 3. 查询订单（对账兜底）
 	query, err := client.PayQuery(ctx, opensdk.PayQueryRequest{OrderNo: order.OrderNo})
