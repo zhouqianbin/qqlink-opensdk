@@ -263,10 +263,22 @@ func noticeHandler(w http.ResponseWriter, r *http.Request) {
 
 **当前不发提现回调。** 以接口同步返回的 `status`（`success` / `failed`）为准；超时或对账时用 `WithdrawQuery` 查询。
 
+- **链路与币种**同支付下单：`chainName` / `coinSymbol` 须成对传入；都不传时默认 **TRX + USDT**；只传一个返回 `10001`；组合不支持返回 `30005`。响应与查询结果含最终 `chainName`、`coinSymbol`。日限额按**同币种**分别累计。
 - `outOrderNo` 是幂等键：同一提现单号重复提交返回第一次的结果。
 - 超出单笔或当日限额时返回错误码 `30008`。
 - 结算户余额不足时记录落为 `failed`，看同步返回的 `status` / `errorMsg`。
 - `WithdrawQuery`：`withdrawNo` 与 `outOrderNo` 二选一；都传时优先 `withdrawNo`。超时时可用己方 `outOrderNo` 兜底。
+
+```go
+withdraw, err := client.WithdrawCreate(ctx, opensdk.WithdrawCreateRequest{
+	Openid:     openid,
+	OutOrderNo: "YOUR-WITHDRAW-001",
+	Amount:     "5.00000000",
+	ChainName:  "TRX",  // 与 CoinSymbol 成对；可省略，默认 TRX + USDT
+	CoinSymbol: "USDT",
+})
+// withdraw.ChainName / withdraw.CoinSymbol 为实际扣入账链币
+```
 
 ## 消费同步（返佣）
 

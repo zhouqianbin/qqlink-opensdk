@@ -158,10 +158,13 @@ type InviteCodeResult struct {
 // ---------- 提现 ----------
 
 // WithdrawCreateRequest 发起提现，应用结算户 → openid 对应用户。
+// 链路与币种可选，但须成对：都传或都不传。都不传时默认 TRX + USDT。
 type WithdrawCreateRequest struct {
 	Openid     string `json:"openid"`     // 收款用户标识，须属于本应用
 	OutOrderNo string `json:"outOrderNo"` // 你的提现单号，用于幂等
 	Amount     string `json:"amount"`     // 金额，最多 8 位小数
+	ChainName  string `json:"chainName"`  // 与 coinSymbol 成对：都传或都不传
+	CoinSymbol string `json:"coinSymbol"` // 与 chainName 成对：都传或都不传；都不传时默认 USDT
 }
 
 // WithdrawQueryRequest 查询提现；WithdrawNo 与 OutOrderNo 二选一，都传时优先 WithdrawNo。
@@ -177,6 +180,7 @@ type WithdrawResult struct {
 	Status      string `json:"status"`      // success / failed
 	Amount      string `json:"amount"`      // 提现金额，8 位小数
 	ChainName   string `json:"chainName"`   // 实际链路
+	CoinSymbol  string `json:"coinSymbol"`  // 币种
 	SucceededAt string `json:"succeededAt"` // 成功时间
 	ErrorMsg    string `json:"errorMsg"`    // 失败原因
 }
