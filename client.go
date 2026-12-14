@@ -105,6 +105,12 @@ func (c *Client) AuthRevoke(ctx context.Context, in AuthRevokeRequest) (*AuthRev
 	return out, c.call(ctx, "/open/auth/revoke", in, out)
 }
 
+// PaySupportedChainCoins 获取支付支持的链路与币种（名称、图标），不含余额。
+func (c *Client) PaySupportedChainCoins(ctx context.Context, in PaySupportedChainCoinsRequest) (*PaySupportedChainCoinsResult, error) {
+	out := &PaySupportedChainCoinsResult{}
+	return out, c.call(ctx, "/open/pay/chainCoins", in, out)
+}
+
 // PayCreate 下单（不扣款）。
 func (c *Client) PayCreate(ctx context.Context, in PayCreateRequest) (*PayCreateResult, error) {
 	out := &PayCreateResult{}

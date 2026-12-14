@@ -86,6 +86,7 @@ func main() {
 | `AuthRefresh` | 刷新访问令牌 |
 | `UserInfo` | 查询用户信息（实时昵称/头像） |
 | `AuthRevoke` | 解除授权 |
+| `PaySupportedChainCoins` | 获取支付支持的链路与币种（名称、图标） |
 | `PayCreate` | 下单（**不扣款**） |
 | `PayQuery` | 订单查询（对账兜底） |
 | `PayRefund` | 发起退款（部分/多次，用户免确认） |
@@ -123,7 +124,7 @@ if err != nil {
 
 这意味着：
 
-1. **链路与币种可选，但须成对**：`chainName` / `coinSymbol` 都传或都不传。都不传时币种默认 USDT、链路留空，**由用户在 QQLink App 内选链**；都传时须为我方已支持的链币组合，响应会带回最终 `chainName` / `coinSymbol`。
+1. **链路与币种可选，但须成对**：`chainName` / `coinSymbol` 都传或都不传。都不传时币种默认 USDT、链路留空，**由用户在 QQLink App 内选链**；都传时须为我方已支持的链币组合，响应会带回最终 `chainName` / `coinSymbol`。可用 `PaySupportedChainCoins` 拉取当前支持的组合及展示图标。
 2. **你拿不到支付结果的同步响应**。**你的订单状态必须以回调为准**（见下）。
 3. **用户钱包扣款仍受交易密码保护**：即便 `AppSecret` 泄漏，攻击者也**不能**单靠接口直接划走用户余额——支付确认必须在 QQLink App 内由用户完成。
 4. **但结算户不受这一保护**：同一把 `AppSecret` 即可发起 `WithdrawCreate` / `PayRefund`（用户免确认）等，泄漏后可能掏空或挪用**应用结算户**。保管与白名单要求见文首。

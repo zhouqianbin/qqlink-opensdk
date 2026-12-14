@@ -60,6 +60,24 @@ type AuthRevokeResult struct {
 
 // ---------- 支付 ----------
 
+// PaySupportedChainCoinsRequest 获取支付支持的链路与币种，无入参。
+type PaySupportedChainCoinsRequest struct{}
+
+// PaySupportedChainCoinsResult 支付支持的链路与币种列表（扁平，每项一条「币种 + 链路」）。
+type PaySupportedChainCoinsResult struct {
+	List []PaySupportedChainCoinItem `json:"list"`
+}
+
+// PaySupportedChainCoinItem 一条支持支付的「币种 + 链路」组合。
+type PaySupportedChainCoinItem struct {
+	ChainName        string `json:"chainName"`        // 链路名称，可作 PayCreate.ChainName
+	ChainDisplayName string `json:"chainDisplayName"` // 链路展示名
+	ChainIcon        string `json:"chainIcon"`        // 链路图标（已拼 S3 下载域名）
+	CoinSymbol       string `json:"coinSymbol"`       // 币种符号，可作 PayCreate.CoinSymbol
+	CoinName         string `json:"coinName"`         // 币种名称
+	CoinIcon         string `json:"coinIcon"`         // 币种图标（已拼 S3 下载域名）
+}
+
 // PayCreateRequest 下单，不扣款。
 //
 // 链路与币种可选，但须成对：都传或都不传。都不传时币种默认 USDT、链路留空。

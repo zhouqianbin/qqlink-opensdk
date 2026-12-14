@@ -29,11 +29,21 @@ func main() {
 	}
 	fmt.Printf("openid=%s accessToken=%s\n", token.Openid, token.AccessToken)
 
-	// 2. 下单（不扣款）
+	// 2. 获取支付支持的链路与币种（可选，用于展示/选参）
+	chains, err := client.PaySupportedChainCoins(ctx, opensdk.PaySupportedChainCoinsRequest{})
+	if err != nil {
+		log.Fatal(err)
+	}
+	for _, item := range chains.List {
+		fmt.Printf("chain=%s(%s) coin=%s(%s)\n",
+			item.ChainName, item.ChainDisplayName, item.CoinSymbol, item.CoinName)
+	}
+
+	// 3. 下单（不扣款）
 	order, err := client.PayCreate(ctx, opensdk.PayCreateRequest{
 		Openid:     token.Openid,
 		OutOrderNo: "YOUR-ORDER-001", // 你的业务单号，用于幂等
-		Amount:     "10.50000000", // 字符串，最多 8 位小数
+		Amount:     "10.50000000",    // 字符串，最多 8 位小数
 	})
 	if err != nil {
 		log.Fatal(err)
@@ -42,7 +52,7 @@ func main() {
 	fmt.Printf("orderNo=%s amount=%s chainName=%s coinSymbol=%s\n",
 		order.OrderNo, order.Amount, order.ChainName, order.CoinSymbol)
 
-	// 3. 查询订单（对账兜底）
+	// 4. 查询订单（对账兜底）
 	query, err := client.PayQuery(ctx, opensdk.PayQueryRequest{OrderNo: order.OrderNo})
 	if err != nil {
 		// 业务错误可断言出错误码
@@ -54,7 +64,7 @@ func main() {
 	}
 	fmt.Printf("status=%s chainName=%s\n", query.Status, query.ChainName)
 
-	// 4. 部分退款（用户免确认）；成功与失败都会以 noticeType=refund 回调
+	// 5. 部分退款（用户免确认）；成功与失败都会以 noticeType=refund 回调
 	refund, err := client.PayRefund(ctx, opensdk.PayRefundRequest{
 		OutOrderNo:  "YOUR-ORDER-001",
 		OutRefundNo: "YOUR-REFUND-001",
@@ -66,7 +76,7 @@ func main() {
 	}
 	fmt.Printf("refundNo=%s status=%s refunded=%s\n", refund.RefundNo, refund.Status, refund.RefundedAmount)
 
-	// 5. 查询好友（仅返回同样授权了本应用的部分）
+	// 6. 查询好友（仅返回同样授权了本应用的部分）
 	friends, err := client.FriendList(ctx, opensdk.FriendListRequest{Openid: token.Openid})
 	if err != nil {
 		log.Fatal(err)
@@ -75,14 +85,14 @@ func main() {
 		fmt.Printf("friend openid=%s nickname=%s\n", f.Openid, f.Nickname)
 	}
 
-	// 6. 查询邀请码
+	// 7. 查询邀请码
 	invite, err := client.InviteCode(ctx, opensdk.InviteCodeRequest{Openid: token.Openid})
 	if err != nil {
 		log.Fatal(err)
 	}
 	fmt.Printf("inviteCode=%s\n", invite.InviteCode)
 
-	// 7. 发起提现（应用结算户 → 用户）；当前无回调，以同步返回 status 为准；可用 WithdrawQuery(withdrawNo/outOrderNo) 兜底
+	// 8. 发起提现（应用结算户 → 用户）；当前无回调，以同步返回 status 为准；可用 WithdrawQuery(withdrawNo/outOrderNo) 兜底
 	withdraw, err := client.WithdrawCreate(ctx, opensdk.WithdrawCreateRequest{
 		Openid:     token.Openid,
 		OutOrderNo: "YOUR-WITHDRAW-001",
@@ -93,7 +103,7 @@ func main() {
 	}
 	fmt.Printf("withdrawNo=%s status=%s\n", withdraw.WithdrawNo, withdraw.Status)
 
-	// 8. 同步消费记录（消费返佣）
+	// 9. 同步消费记录（消费返佣）
 	consume, err := client.ConsumeSync(ctx, opensdk.ConsumeSyncRequest{
 		List: []opensdk.ConsumeSyncItem{{
 			Openid:      token.Openid,
