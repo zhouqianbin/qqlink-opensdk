@@ -207,6 +207,10 @@ func (c *Client) call(ctx context.Context, path string, in, out any) error {
 	req.Header.Set(HeaderTimestamp, timestamp)
 	req.Header.Set(HeaderNonce, nonce)
 	req.Header.Set(HeaderSignature, SignBody(c.cfg.AppSecret, body, http.MethodPost, path, c.cfg.AppKey, nonce, timestamp))
+	// 多语言：调用方在 ctx 写入 "lang"（如 "zh-CN"），SDK 转发为 Accept-Language；不传则走服务端默认。
+	if lang := languageFromContext(ctx); lang != "" {
+		req.Header.Set("Accept-Language", lang)
+	}
 
 	resp, err := c.http.Do(req)
 	if err != nil {
@@ -314,4 +318,14 @@ func truncateForError(b []byte) string {
 		return string(b)
 	}
 	return string(b[:maxErrorBodySnippet]) + "...(truncated)"
+}
+
+// languageFromContext 读取调用方通过 context.WithValue(ctx, "lang", "zh-CN") 传入的语言。
+// 仅接受 string；空或非 string 视为未传。
+func languageFromContext(ctx context.Context) string {
+	if ctx == nil {
+		return ""
+	}
+	lang, _ := ctx.Value("lang").(string)
+	return strings.TrimSpace(lang)
 }
