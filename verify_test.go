@@ -8,7 +8,7 @@ import (
 	"testing"
 )
 
-const paymentBody = `{"noticeType":"payment","data":{"orderNo":"O1","outOrderNo":"A1","status":"success","chainName":"TRC20","amount":"10.00000000","timestamp":"1760851231","nonce":"n1"}}`
+const paymentBody = `{"noticeType":"payment","data":{"orderNo":"O1","outOrderNo":"A1","status":"success","chainName":"TRC20","amount":"10.00000000","paidAt":"2026-03-17 16:40:12","timestamp":"1760851231","nonce":"n1"}}`
 
 const refundBody = `{"noticeType":"refund","data":{"orderNo":"O1","outOrderNo":"A1","refundNo":"R1","outRefundNo":"RF1","outItemNo":"I3","status":"success","chainName":"TRC20","amount":"1.50000000","refundedAmount":"3.50000000","orderAmount":"10.00000000","reason":"r|x","errorMsg":"","timestamp":"1","nonce":"n"}}`
 

@@ -152,13 +152,14 @@ if err != nil {
     "amount": "10.50000000",
     "attach": "your-biz-extra",
     "channel": "your-channel",
+    "paidAt": "2026-03-17 16:40:12",
     "timestamp": "1760851231",
     "nonce": "a1b2c3d4e5f60718"
   }
 }
 ```
 
-`data` 用 `NoticePayload.Payment()` 取；金额是固定 8 位小数的字符串。`attach` 为下单时传入的附加数据（可选，最长 512 字符），回调与 `PayQuery` 原样带回。`channel` 为下单时传入的渠道（可选，最长 64 字符），回调原样带回。
+`data` 用 `NoticePayload.Payment()` 取；金额是固定 8 位小数的字符串。`attach` 为下单时传入的附加数据（可选，最长 512 字符），回调与 `PayQuery` 原样带回。`channel` 为下单时传入的渠道（可选，最长 64 字符），回调原样带回。`paidAt` 为支付完成时间（成功时有值，关单/未支付为空）；`timestamp` 仍是通知生成时的 Unix 秒，二者含义不同。
 
 `status` 取值：
 - `success`：支付成功
@@ -313,6 +314,8 @@ withdraw, err := client.WithdrawCreate(ctx, opensdk.WithdrawCreateRequest{
 当前为 `v0.x`，接口仍在演进，可能存在不兼容变更。稳定后会发布 `v1.0.0`。
 
 历史不兼容变更：回调体改为 `{noticeType, data}` 两层；`PayCreate` 的金额改为字符串；回调签名现为对原始 body 的 HMAC（见上文）。
+
+`v0.8.1`：支付回调 `PaymentNotice` 新增 `paidAt`（支付完成时间；关单/未支付为空）。
 
 请求签名改为对原始 body 做 HMAC，并纳入 method/path（待签串
 `v3\n{method}\n{path}\n{timestamp}\n{nonce}\n{appKey}\n{rawBody}`），校验 ±300s 时间窗。

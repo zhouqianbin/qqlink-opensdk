@@ -265,7 +265,8 @@ type PaymentNotice struct {
 	Amount     string `json:"amount"`     // 金额，8 位小数
 	Attach     string `json:"attach"`     // 附加数据，下单原样透传
 	Channel    string `json:"channel"`    // 渠道，下单原样带回
-	Timestamp  string `json:"timestamp"`
+	PaidAt     string `json:"paidAt"`     // 支付完成时间；未支付/关单为空
+	Timestamp  string `json:"timestamp"`  // 通知生成时间，Unix 秒
 	Nonce      string `json:"nonce"`
 }
 
